@@ -16,7 +16,7 @@ I originally used User RTC Memory minus the 128 bytes that the OTA/eboot task co
 It now uses the highest address of DRAM available from the heap. Or more
 accurately I take a block of memory, DRAM, away from the heap. This block is
 no longer managed by anyone but EvLog. Nobody zero's it. I have been
-successful in carrying data forward between boot cycles. This assumes you do not use _deep sleep_ or strobe the _PD_ pin. TODO: Need a more definitive list of what restart events may or may not harm to data integrity.
+successful in carrying data forward between boot cycles. This assumes you do not use _deep sleep_ or strobe the _PD_ pin. TODO: Need a more definitive list of what restart events may or may not harm data integrity.
 
 STATUS: It has been a while since I last used the RTC build option. So the
 RTC build will not work. There is logic to support circular logging or

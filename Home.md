@@ -6,16 +6,21 @@
 
 A simple memory event logger. Logs a const string and 32-bit data value.
 
-Well, that's what I started with. This can now save up to 20 bytes per log entry. That is one printf format string created with `PSTR()`, 3 - 32-bit words, and a 32-bit timestamp. I originally used User RTC Memory minus the 128 bytes the OTA/eboot task consumed.
+Well, that's what I started with. EvLog can now save up to 5 words, 20 bytes, per log entry. That is:
+ * one `printf` format string created with `PSTR()`
+ * 3 additional arguments (3 - 32-bit words), that can be used with the `printf` format string.
+ * and a 32-bit timestamp.
+
+I originally used User RTC Memory minus the 128 bytes that the OTA/eboot task consumed.
 
 It now uses the highest address of DRAM available from the heap. Or more
 accurately I take a block of memory, DRAM, away from the heap. This block is
 no longer managed by anyone but EvLog. Nobody zero's it. I have been
-successful in carrying data forward between boot cycles.
+successful in carrying data forward between boot cycles. This assumes you do not use _deep sleep_ or strobe the _PD_ pin.
 
 STATUS: It has been a while since I last used the RTC build option. So the
 RTC build will not work. There is logic to support circular logging or
-linear logging. `EVLOG_CIRCULAR` has not been tested a lot. The linear logging option has been working well. Linear logging is the default when `#define EVLOG_CIRCULAR` is omitted.
+linear logging. `EVLOG_CIRCULAR` has not been tested a lot seems to be working. The linear logging option has been working well. Linear logging is the default when `#define EVLOG_CIRCULAR` is omitted.
 
 ### Timestamp options
 * `EVLOG_TIMESTAMP_CLOCKCYCLES` - lowest overhead least intrusive to get. Safe
@@ -28,13 +33,22 @@ It may not be good for time-critical logging. No experience at this time.
 
 ## Flash Stats
 An add on to use with Evlog.
+```cpp
+#include <Arduino.h>
+#include <evlog/src/event_loggin.h>
+#include <evlog/src/flash_stats.h>
 
+...
+evlogPrintReport(Serial);
+printFlashStatsReport(Serial);
+...
+```
 The purpose here is to gain insight into what and how the ROM routines are used.
 Two areas of interest
   1) Flash access
   2) Boot ROM Function calls
 
-ROM functions entry points are provided through a liner load table using the
+ROM functions entry points are provided through a linker load table using the
 PROVIDE directive. This is, in essence, a weak link and can be replaced. We
 can watch ROM function calls by offering replacement functions that then
 pass through to the original ROM function. EvLog is used to capture

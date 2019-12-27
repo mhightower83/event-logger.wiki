@@ -3,15 +3,16 @@
 * TODO: Explain how to use
 
 ## An Event Logger for using with Arduino ESP8266 Core
+The goal is to capture some debug information w/o the overhead of inserting a printf inline with the code. Ideally, this information would still be available after a crash and boot episode.
 
-A simple memory event logger. Logs a const string and 32-bit data value.
+My initial solution was a simple event logger that saved a `const` string (created with `PSTR()`) and a word (32-bit) data value in user RTC Memory. The logging was a linear fill and stop when full.
+I originally used User RTC Memory minus the 128 bytes that the OTA/eboot task consumed. That left 384 bytes for logging.
 
 Well, that's what I started with. EvLog can now save up to 5 words, 20 bytes, per log entry. That is:
- * one `printf` format string created with `PSTR()`
- * 3 additional arguments (3 - 32-bit words), that can be used with the `printf` format string.
- * and a 32-bit timestamp.
-
-I originally used User RTC Memory minus the 128 bytes that the OTA/eboot task consumed.
+ * one `printf` format string created with `PSTR()`, this is used when printing the report.
+ * 3 additional arguments (3 - words), that can be used later with the `printf` format string.
+ * a 32-bit timestamp.
+ * logged to DRAM
 
 It now uses the highest address of DRAM available from the heap. Or more
 accurately I take a block of memory, DRAM, away from the heap. This block is
@@ -24,14 +25,14 @@ linear logging. `EVLOG_CIRCULAR` has not been tested a lot seems to be working. 
 
 ### Timestamp options
 * `EVLOG_TIMESTAMP_CLOCKCYCLES` - lowest overhead least intrusive to get. Safe
-call in every context or just about. A good option for when paranoid.
+call in every context or just about. A good option for when paranoid. The safest option when logging before "C" initialization has occurred.
 * `EVLOG_TIMESTAMP_MICROS` - next in line. Handle up to an hour before wrapping.
-No experience at this time.
+No experience at this time. Events cannot be logged until `user_init()` in `core_esp8266_main.cpp` has been  entered. In other words, the SDK init has finished initing.
 * `EVLOG_TIMESTAMP_MILLIS` - last in line. It can go for 49 days before wrapping.
 More code is executed to get time - unsure of general safety at this time.
-It may not be good for time-critical logging. No experience at this time.
+It may not be good for time-critical logging. No experience at this time. Events cannot be logged until after `user_init()` in `core_esp8266_main.cpp` has run. It may be possible to use this earlier in `user_init()`, it looks like the "C" zero initialization has occurred before `user_init()` was entered. Which appears to be all that is needed for `millis()` to work. The key is that `micros_at_last_overflow_tick` has been zeroed before we start calling.
 
-## Flash Stats
+## Boot ROM API Logging
 An add on to use with Evlog.
 ```cpp
 #include <Arduino.h>

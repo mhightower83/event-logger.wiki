@@ -55,5 +55,6 @@ can watch ROM function calls by offering replacement functions that then
 pass through to the original ROM function. EvLog is used to capture
 interesting information. Some counters are kept on other Flash functions.
 
-
-[evlog-to-dram](https://github.com/mhightower83/event-logger/wiki/Changes-for-EvLog-to-DRAM#evlog-to-dram)
+## EvLog to DRAM
+To use EvLog with DRAM you will need to apply some edits to `umm_malloc_cfg.h`. More details 
+[here](https://github.com/mhightower83/event-logger/wiki/Changes-for-EvLog-to-DRAM#evlog-to-dram).

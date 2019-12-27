@@ -45,11 +45,11 @@ You will need to add these everywhere you call on EvLog
 ```
 
 ## Useful Indicator
-For a helpful indicator that reboot occurred or started, add this to the beginning of `EspClass::restart` in `Esp.cpp`:
+For a helpful indicator that reboot occurred or the process was started, add this to the beginning of `EspClass::restart` in `Esp.cpp`:
 ```cpp
 void EspClass::restart(void)
 {
-    EVLOG1("ESP.restart");
+    EVLOG1("*** ESP.restart()");
 ...
 }
 ```

@@ -31,12 +31,41 @@ No experience at this time. Events cannot be logged until `user_init()` in `core
 * `EVLOG_TIMESTAMP_MILLIS` - last in line. It can go for 49 days before wrapping.
 More code is executed to get time - unsure of general safety at this time.
 It may not be good for time-critical logging. No experience at this time. Events cannot be logged until after `user_init()` in `core_esp8266_main.cpp` has run. It may be possible to use this earlier in `user_init()`, it looks like the "C" zero initialization has occurred before `user_init()` was entered. Which appears to be all that is needed for `millis()` to work. The key is that `micros_at_last_overflow_tick` has been zeroed before we start calling.
+## General Logging
+Use macros EVLOG1, EVLOG2, EVLOG3, EVLOG4 to log 1, 2, 3, or 4 values respectfully. The 1st argument is a `printf` style format string. Leave out the `'\n'` character. At this time you can only log 3 additional values after the format. For logging purposes, all data values are cast to `uint32_t`.
+```cpp
+#include <Arduino.h>
+#include <evlog/src/event_logging.h>
+
+void deep_in_core(void) {
+...
+    EVLOG1("Lets get started.");
+...
+    uint32_t chip_size = flashchip->chip_size;
+    EVLOG3("Flash size as recognized by SDK: %08X, %u", chip_size, chip_size);
+
+...
+}
+
+#ifndef ROM_SPIRead
+#define ROM_SPIRead         0x40004b1cU
+#endif
+typedef int (*fp_SPIRead_t)(uint32_t addr, void *dest, size_t size);
+constexpr fp_SPIRead_t real_SPIRead = (fp_SPIRead_t)ROM_SPIRead;
+
+int ICACHE_RAM_ATTR SPIRead(uint32_t addr, void *dest, size_t size) {
+    int err = real_SPIRead(addr, dest, size);
+    EVLOG4("SPIRead(0x%08X, 0x%08X ,%u)", addr, dest, size);
+    EVLOG2("  err = %d", err);
+    return err;
+}
+```
 
 ## Boot ROM API Logging
 An add on to use with Evlog.
 ```cpp
 #include <Arduino.h>
-#include <evlog/src/event_loggin.h>
+#include <evlog/src/event_logging.h>
 #include <evlog/src/flash_stats.h>
 
 ...

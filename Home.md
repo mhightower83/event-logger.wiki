@@ -3,15 +3,15 @@
 * TODO: Explain how to use
 
 ## An Event Logger for using with Arduino ESP8266 Core
-The goal is to capture some debug information w/o the overhead of inserting a printf inline with the code. Ideally, this information would still be available after a crash and boot episode.
+The goal is to capture some debug information w/o the processing overhead of executing a _printf_ inline with the code. Ideally, this information would still be available after a crash and boot episode. In addition to the execution time a _printf_ function call, there is also the delay associated with the serial printing and buffer full waits.
 
-My initial solution was a simple event logger that saved a `const` string (created with `PSTR()`) and a word (32-bit) data value in user RTC Memory. The logging was a linear fill and stop when full.
+My initial solution was a simple event logger that saved a `const` string (created with `PSTR()`) and a word (32-bit) data value in user RTC Memory. The logging was a linear, fill and stop when full.
 I originally used User RTC Memory minus the 128 bytes that the OTA/eboot task consumed. That left 384 bytes for logging.
 
-Well, that's what I started with. EvLog can now save up to 5 words, 20 bytes, per log entry. That is:
+Well, that's what I started with. EvLog can now save up to 6 words, 24 bytes, per log entry. That is:
  * one `printf` format string created with `PSTR()`, this is used when printing the report.
- * 3 additional arguments (3 - words), that can be used later with the `printf` format string.
- * a 32-bit timestamp.
+ * 4 additional arguments (4 - words), that can be used later with the `printf` format string. (Number of additional arguments is controlled by `#define #define EVLOG_TOTAL_ARGS` in `event_logger.h` with a valid range of 2 - 5.)
+ * a 32-bit timestamp. (Optional, `#undef EVLOG_TIMESTAMP` in `event_logger.h`, to remove.)
  * logged to DRAM
 
 It now uses the highest address of DRAM available from the heap. Or more
@@ -31,6 +31,19 @@ No experience at this time. Events cannot be logged until `user_init()` in `core
 * `EVLOG_TIMESTAMP_MILLIS` - last in line. It can go for 49 days before wrapping.
 More code is executed to get time - unsure of general safety at this time.
 It may not be good for time-critical logging. No experience at this time. Events cannot be logged until after `user_init()` in `core_esp8266_main.cpp` has run. It may be possible to use this earlier in `user_init()`, it looks like the "C" zero initialization has occurred before `user_init()` was entered. Which appears to be all that is needed for `millis()` to work. The key is that `micros_at_last_overflow_tick` has been zeroed before we start calling.
+
+To select an option set `#define EVLOG_TIMESTAMP` in `event_logger.h` to the timestamp option you want.
+
+Example:
+```cpp
+#define EVLOG_TIMESTAMP     EVLOG_TIMESTAMP_CLOCKCYCLES
+```
+For no timestamp:
+```cpp
+#define EVLOG_TIMESTAMP
+// or
+#undef EVLOG_TIMESTAMP
+```
 ## General Logging
 
 A few basic managment calls:

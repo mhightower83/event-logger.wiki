@@ -1,6 +1,7 @@
+# WIP
+This is rather preliminary - I find I am constantly rethinking how the management/control aspect of this should work. As such there will be a few changes from what I have initially described here.
+
 # EvLog a Simple Event Logger for Debugging
-* TODO: Explain core changes needed to use etc.
-* TODO: Explain how to use
 
 ## An Event Logger for using with Arduino ESP8266 Core
 The goal is to capture some debug information w/o the processing overhead of executing a _printf_ inline with the code. Ideally, this information would still be available after a crash and boot episode. In addition to the execution time a _printf_ function call, there is also the delay associated with the serial printing and buffer full waits.

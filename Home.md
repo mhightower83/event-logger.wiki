@@ -10,8 +10,8 @@ I originally used User RTC Memory minus the 128 bytes that the OTA/eboot task co
 
 Well, that's what I started with. EvLog can now save up to 6 words, 24 bytes, per log entry. That is:
  * one `printf` format string created with `PSTR()`, this is used when printing the report.
- * 4 additional arguments (4 - words), that can be used later with the `printf` format string. (Number of additional arguments is controlled by `#define #define EVLOG_TOTAL_ARGS` in `event_logger.h` with a valid range of 2 - 5.)
- * a 32-bit timestamp. (Optional, `#undef EVLOG_TIMESTAMP` in `event_logger.h`, to remove.)
+ * 4 additional arguments (4 - words), that can be used later with the `printf` format string. (The number of additional arguments is set at compile-time by `#define #define EVLOG_TOTAL_ARGS` in `event_logger.h` with a valid range of 2 - 5.)
+ * a 32-bit timestamp, [Optional](timestamp-options)
  * logged to DRAM
 
 It now uses the highest address of DRAM available from the heap. Or more
@@ -30,7 +30,7 @@ call in every context or just about. A good option for when paranoid. The safest
 No experience at this time. Events cannot be logged until `user_init()` in `core_esp8266_main.cpp` has been  entered. In other words, the SDK init has finished initing.
 * `EVLOG_TIMESTAMP_MILLIS` - last in line. It can go for 49 days before wrapping.
 More code is executed to get time - unsure of general safety at this time.
-It may not be good for time-critical logging. No experience at this time. Events cannot be logged until after `user_init()` in `core_esp8266_main.cpp` has run. It may be possible to use this earlier in `user_init()`, it looks like the "C" zero initialization has occurred before `user_init()` was entered. Which appears to be all that is needed for `millis()` to work. The key is that `micros_at_last_overflow_tick` has been zeroed before we start calling.
+It may not be good for time-critical logging. No experience at this time. Events cannot be logged until after `user_init()` in `core_esp8266_main.cpp` has completed. It may be possible to use this earlier in `user_init()`, it looks like the "C" zero initialization has occurred before `user_init()` was entered. Which appears to be all that is needed for `millis()` to work. The key is that `micros_at_last_overflow_tick` has been zeroed before we start calling.
 
 To select an option set `#define EVLOG_TIMESTAMP` in `event_logger.h` to the timestamp option you want.
 

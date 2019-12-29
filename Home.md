@@ -32,12 +32,27 @@ No experience at this time. Events cannot be logged until `user_init()` in `core
 More code is executed to get time - unsure of general safety at this time.
 It may not be good for time-critical logging. No experience at this time. Events cannot be logged until after `user_init()` in `core_esp8266_main.cpp` has run. It may be possible to use this earlier in `user_init()`, it looks like the "C" zero initialization has occurred before `user_init()` was entered. Which appears to be all that is needed for `millis()` to work. The key is that `micros_at_last_overflow_tick` has been zeroed before we start calling.
 ## General Logging
-Use macros EVLOG1, EVLOG2, EVLOG3, EVLOG4 to log 1, 2, 3, or 4 values respectfully. The 1st argument is a `printf` style format string. Leave out the `'\n'` character. At this time you can only log 3 additional values after the format. For logging purposes, all data values are cast to `uint32_t`.
+
+A few basic managment calls:
+* `evlog_preinit(1);` - Initialize and start the logger enabled.
+* `evlog_preinit(0);` - Initialize and start the logger disabled. No `EVLOG1()`, `EVLOG2()`, ... calls will be processed.
+* `evlog_restart(EVLOG_NOZERO_COOKIE | 1);` Clears any existing log data, sets a flag to stop data from being zeroed automatically at the next `evlog_preinit()` call.
+* `evlog_clear_log();` - Clears existing log data.
+* `uint32_t current_state = evlog_get_state();` - get EvLog state
+* `uint32_t previous_state = evlog_set_state(0);` - set a new EvLog state.
+* `evlog_set_state(evlog_get_state() | EVLOG_NOZERO_COOKIE);` - Add the no zero flag to the current EvLog state.
+* `evlogPrintReport(Serial);` - Print an EvLog Report of logged events to the Serial.
+
+Use macros `EVLOG1`, `EVLOG2`, `EVLOG3`, `EVLOG4` to log 1, 2, 3, or 4 values respectfully. The 1st argument is a `printf` style format string. Leave out the `'\n'` character. At this time you can only log 3 additional values after the format. For logging purposes, all data values are cast to `uint32_t`.
 ```cpp
 #include <Arduino.h>
 #include <evlog/src/event_logging.h>
 
-void deep_in_core(void) {
+extern "C" void preinit (void) {
+    evlog_preinit(1);
+}
+
+void somewhere(void) {
 ...
     EVLOG1("Lets get started.");
 ...
@@ -47,6 +62,9 @@ void deep_in_core(void) {
 ...
 }
 
+/*
+  An example of loging SPIRead API calls
+ */
 #ifndef ROM_SPIRead
 #define ROM_SPIRead         0x40004b1cU
 #endif
@@ -55,8 +73,7 @@ constexpr fp_SPIRead_t real_SPIRead = (fp_SPIRead_t)ROM_SPIRead;
 
 int ICACHE_RAM_ATTR SPIRead(uint32_t addr, void *dest, size_t size) {
     int err = real_SPIRead(addr, dest, size);
-    EVLOG4("SPIRead(0x%08X, 0x%08X ,%u)", addr, dest, size);
-    EVLOG2("  err = %d", err);
+    EVLOG5("%d = SPIRead(0x%08X, 0x%08X ,%u)", err, addr, dest, size);
     return err;
 }
 ```

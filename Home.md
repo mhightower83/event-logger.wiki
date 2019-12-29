@@ -50,7 +50,7 @@ A few basic managment calls:
 * `evlog_preinit(1);` - Initialize and start the logger enabled.
 * `evlog_preinit(0);` - Initialize and start the logger disabled. No `EVLOG1()`, `EVLOG2()`, ... calls will be processed.
 * `evlog_restart(EVLOG_NOZERO_COOKIE | 1);` Clears any existing log data, sets a flag to stop data from being zeroed automatically at the next `evlog_preinit()` call.
-* `evlog_clear_log();` - Clears existing log data.
+* `evlog_clear();` - Clears existing log data.
 * `uint32_t current_state = evlog_get_state();` - get EvLog state
 * `uint32_t previous_state = evlog_set_state(0);` - set a new EvLog state.
 * `evlog_set_state(evlog_get_state() | EVLOG_NOZERO_COOKIE);` - Add the no zero flag to the current EvLog state.

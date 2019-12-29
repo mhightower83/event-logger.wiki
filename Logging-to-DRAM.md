@@ -1,4 +1,4 @@
-## EvLog to DRAM
+## EvLog using DRAM
 To use EvLog with DRAM you will need to apply the following edits to `umm_malloc_cfg.h`.
 
 Find this block of code:

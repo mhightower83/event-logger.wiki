@@ -11,7 +11,7 @@ I originally used User RTC Memory minus the 128 bytes that the OTA/eboot task co
 Well, that's what I started with. EvLog can now save up to 6 words, 24 bytes, per log entry. That is:
  * one `printf` format string created with `PSTR()`, this is used when printing the report.
  * 4 additional arguments (4 - words), that can be used later with the `printf` format string. (The number of additional arguments is set at compile-time by `#define #define EVLOG_TOTAL_ARGS` in `event_logger.h` with a valid range of 2 - 5.)
- * a 32-bit timestamp, [Optional](timestamp-options)
+ * a 32-bit timestamp, [Optional](#timestamp-options)
  * logged to DRAM
 
 It now uses the highest address of DRAM available from the heap. Or more

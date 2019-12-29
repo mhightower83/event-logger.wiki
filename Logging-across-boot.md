@@ -28,7 +28,7 @@ Add these to the beginning of `app_entry_redefinable()` in `core_esp8266_main.cp
 ```cpp
 extern "C" void app_entry_redefinable(void)
 {
-    evlog_preinit();
+    evlog_preinit(1);
     EVLOG1("*** app_entry_redefinable()");
     preinit_flash_stats(); // Handles "C" initialization manually.
 ...
